@@ -55,7 +55,7 @@ class AppIdentityTest {
         assertTrue("no other label", "android:label=\"@string/app_name\"" !in manifest)
         val main = File("src/main/res/values/strings.xml").readText()
         assertTrue(main, """<string name="app_label" translatable="false">@string/app_name</string>""" in main)
-        assertTrue(main, """<string name="app_name" translatable="false">REau</string>""" in main)
+        assertTrue(main, """<string name="app_name" translatable="false">My Himi Dash</string>""" in main)
         val debug = File("src/debug/res/values/app_label.xml").readText()
         assertTrue(debug, """<string name="app_label" translatable="false">My Himi Dash Dev</string>""" in debug)
         assertTrue("the tile", "tile.label = getString(R.string.app_label)" in File("src/main/java/com/reau/app/service/QuickStart.kt").readText())
