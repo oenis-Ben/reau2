@@ -1,0 +1,85 @@
+# My Himi Dash (fork de REau) : fabrique l'APK à installer et le met à télécharger dans l'onglet Actions.
+#
+# Se lance à chaque push sur main, ou à la main (Actions > "APK My Himi Dash" > "Run workflow").
+# L'APK se trouve dans l'exécution, section "Artifacts", sous le nom "MyHimiDash-apk" (gardé 30 jours).
+#
+# Signature :
+# - Si les 4 secrets MYHIMI_KEYSTORE_B64, MYHIMI_KEY_ALIAS, MYHIMI_KEYSTORE_PASSWORD et MYHIMI_KEY_PASSWORD existent
+#   (Settings > Secrets and variables > Actions), l'APK est signé avec TA clé : chaque nouvelle version s'installe
+#   par-dessus l'ancienne, sans perdre les réglages.
+# - Sinon, il est signé avec une clé temporaire créée sur le serveur : ça marche, mais il faut désinstaller l'ancienne
+#   version avant d'installer la nouvelle.
+# La clé n'est jamais écrite dans le dépôt ni dans l'APK téléchargeable autrement que comme signature.
+
+name: APK My Himi Dash
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-perso-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.console=plain
+
+jobs:
+  apk:
+    name: Fabriquer l'APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: JDK 21 (Temurin) avec cache Gradle
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Préparer la clé de signature (si les secrets existent)
+        env:
+          KEYSTORE_B64: ${{ secrets.MYHIMI_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/myhimi.jks"
+            echo "REAU_KEYSTORE=$RUNNER_TEMP/myhimi.jks" >> "$GITHUB_ENV"
+            echo "Signature : ta clé (mises à jour sans désinstaller)."
+          else
+            echo "Signature : clé temporaire (désinstalle l'ancienne version avant d'installer celle-ci)."
+          fi
+
+      - name: Fabriquer l'APK release
+        env:
+          REAU_KEY_ALIAS: ${{ secrets.MYHIMI_KEY_ALIAS }}
+          REAU_KEYSTORE_PASSWORD: ${{ secrets.MYHIMI_KEYSTORE_PASSWORD }}
+          REAU_KEY_PASSWORD: ${{ secrets.MYHIMI_KEY_PASSWORD }}
+        run: |
+          if [ -n "${REAU_KEYSTORE:-}" ]; then
+            ./gradlew --console=plain --max-workers=2 :app:assembleRelease
+          else
+            ./gradlew --console=plain --max-workers=2 -PreauDebugSigned=true :app:assembleRelease
+          fi
+          mkdir -p "$RUNNER_TEMP/sortie"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/sortie/MyHimiDash-${GITHUB_SHA::7}.apk"
+
+      - name: Mettre l'APK à télécharger
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: MyHimiDash-apk
+          path: ${{ runner.temp }}/sortie/*.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Effacer la clé du serveur
+        if: always()
+        run: rm -f "$RUNNER_TEMP/myhimi.jks"
