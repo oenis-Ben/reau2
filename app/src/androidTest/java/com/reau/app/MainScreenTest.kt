@@ -26,7 +26,7 @@ class MainScreenTest {
 
     @Test
     fun theScreenOpensWithTheAppNameAndTheStoppedStatus() {
-        compose.onNodeWithTag("title").assertIsDisplayed().assertTextEquals("REau")
+        compose.onNodeWithTag("title").assertIsDisplayed().assertTextEquals("My Himi Dash")
         compose.onNodeWithTag("status").assertIsDisplayed().assertTextEquals("Parado")
     }
 }

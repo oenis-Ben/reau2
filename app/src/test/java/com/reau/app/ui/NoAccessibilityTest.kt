@@ -107,7 +107,7 @@ class NoAccessibilityTest {
             val offenders = strings(folder).filterValues { lite.containsMatchIn(it) }.keys
             assertEquals("texts ($folder) that say lite", emptySet<String>(), offenders)
         }
-        assertEquals("REau", strings("values").getValue("app_name"))
+        assertEquals("My Himi Dash", strings("values").getValue("app_name"))
         val stray = File(src, "main/res").walkTopDown().filter { it.isFile && Regex("(^|[_.-])lite([_.-]|$)", RegexOption.IGNORE_CASE).containsMatchIn(it.name) }.map { it.path }.toList()
         assertEquals("resources named lite", emptyList<String>(), stray)
         val manifest = File(src, "main/AndroidManifest.xml").readText().replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")

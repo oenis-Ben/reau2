@@ -17,7 +17,7 @@ class AppIdentityTest {
 
     @Test
     fun `the app is its own package, and the test build is another app beside it`() {
-        assertEquals(if (BuildConfig.DEBUG) "com.reau.app.dev" else "com.reau.app", BuildConfig.APPLICATION_ID)
+        assertEquals(if (BuildConfig.DEBUG) "com.myhimidash.app.dev" else "com.myhimidash.app", BuildConfig.APPLICATION_ID)
     }
 
     @Test
@@ -26,8 +26,8 @@ class AppIdentityTest {
         assertEquals("one suffix in the whole file", 1, Regex("applicationIdSuffix").findAll(gradle).count())
         val debug = gradle.substringAfter("        debug {").substringBefore("        release {")
         assertTrue(debug, "applicationIdSuffix = \".dev\"" in debug)
-        assertTrue("the shortcut of the icon follows the build's package", "resValue(\"string\", \"reau_application_id\", \"com.reau.app.dev\")" in debug)
-        assertTrue("the release keeps the id of the published app", "applicationId = \"com.reau.app\"" in gradle && "resValue(\"string\", \"reau_application_id\", \"com.reau.app\")" in gradle)
+        assertTrue("the shortcut of the icon follows the build's package", "resValue(\"string\", \"reau_application_id\", \"com.myhimidash.app.dev\")" in debug)
+        assertTrue("the release keeps the id of the published app", "applicationId = \"com.myhimidash.app\"" in gradle && "resValue(\"string\", \"reau_application_id\", \"com.myhimidash.app\")" in gradle)
         assertEquals("the namespace stays the code's", 1, Regex("""namespace = "com\.reau\.app"""").findAll(gradle).count())
     }
 

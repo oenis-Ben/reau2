@@ -98,7 +98,9 @@ def permissions(aapt2: str, apk: str) -> list[str]:
         if line.strip().startswith("uses-permission") and m:
             # The old Lite edition (id com.reau.app.lite, until 0.2.0) and the debug build (id com.reau.app.dev, since 0.4.1) named their own permission after their id:
             # the same one as the published app's. Kept so an old APK, and the debug APK (--apk-debug), can still be audited.
-            found.add(m.group(1).replace("com.reau.app.lite.", "com.reau.app.").replace("com.reau.app.dev.", "com.reau.app."))
+            # My Himi Dash (fork of REau): the same mapping for its own id, com.myhimidash.app and its debug build com.myhimidash.app.dev.
+            found.add(m.group(1).replace("com.reau.app.lite.", "com.reau.app.").replace("com.reau.app.dev.", "com.reau.app.")
+                      .replace("com.myhimidash.app.dev.", "com.myhimidash.app."))
     return sorted(found)
 
 
