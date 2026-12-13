@@ -57,7 +57,7 @@ class AppIdentityTest {
         assertTrue(main, """<string name="app_label" translatable="false">@string/app_name</string>""" in main)
         assertTrue(main, """<string name="app_name" translatable="false">REau</string>""" in main)
         val debug = File("src/debug/res/values/app_label.xml").readText()
-        assertTrue(debug, """<string name="app_label" translatable="false">REau Dev</string>""" in debug)
+        assertTrue(debug, """<string name="app_label" translatable="false">My Himi Dash Dev</string>""" in debug)
         assertTrue("the tile", "tile.label = getString(R.string.app_label)" in File("src/main/java/com/reau/app/service/QuickStart.kt").readText())
         // No language of the published app redefines the name: it is the brand, the same in all of them.
         for (dir in listOf("values-pt", "values-es", "values-hi")) {
