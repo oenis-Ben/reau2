@@ -7,6 +7,9 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
+        // My Himi Dash: Google's mirror of Maven Central first (Maven Central answers 429, too many requests, to the shared
+        // GitHub runners). Same files: the dependency verification (gradle/verification-metadata.xml) checks every one.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/") { name = "MavenCentralGoogleMirror" }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -18,6 +21,9 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        // My Himi Dash: Google's mirror of Maven Central first (Maven Central answers 429, too many requests, to the shared
+        // GitHub runners). Same files: the dependency verification (gradle/verification-metadata.xml) checks every one.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/") { name = "MavenCentralGoogleMirror" }
         mavenCentral()
     }
 }
